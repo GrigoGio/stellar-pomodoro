@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar Pomodoro - Smart Study Time Tracker</title>
+    <meta name="description" content="A premium Pomodoro Study Time Tracker that automatically adjusts break times based on session pauses.">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-study">
+
+    <!-- Ambient Glowing Background Blobs -->
+    <div class="bg-glow"></div>
+
+    <div class="container">
+        <!-- Main Application Card -->
+        <main class="card" id="tracker-card">
+            
+            <!-- Logo & Title Header -->
+            <header>
+                <div class="logo-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                <h1 id="app-title">Stellar Pomodoro</h1>
+                <p class="subtitle" id="app-subtitle">Intelligent Study Time Tracker</p>
+            </header>
+
+            <!-- Screen 1: SETUP CONFIGURATION -->
+            <section id="setup-screen" class="screen-view">
+                <form id="setup-form" onsubmit="return false;">
+                    
+                    <div class="form-group">
+                        <label for="input-study-time">Study Session Duration</label>
+                        <div class="input-container">
+                            <i class="fa-solid fa-book-open"></i>
+                            <input type="number" id="input-study-time" class="form-input" min="1" max="180" value="25" required>
+                        </div>
+                        <span class="input-hint">In minutes (1 to 180)</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-sessions">Number of Sessions</label>
+                        <div class="input-container">
+                            <i class="fa-solid fa-list-ol"></i>
+                            <input type="number" id="input-sessions" class="form-input" min="1" max="20" value="4" required>
+                        </div>
+                        <span class="input-hint">Total cycles (1 to 20)</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-break-time">Base Break Duration</label>
+                        <div class="input-container">
+                            <i class="fa-solid fa-coffee"></i>
+                            <input type="number" id="input-break-time" class="form-input" min="1" max="60" value="5" required>
+                        </div>
+                        <span class="input-hint">In minutes (min. 1 minute break limit)</span>
+                    </div>
+
+                    <!-- Sound Toggle option -->
+                    <div class="sound-toggle-container">
+                        <div class="sound-label">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>Audio Notifications (Synthesized)</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-sound" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="btn-start">
+                        <i class="fa-solid fa-play"></i> Start Study Session
+                    </button>
+                </form>
+            </section>
+
+            <!-- Screen 2: ACTIVE TIMER VIEW -->
+            <section id="timer-screen" class="screen-view hidden">
+                
+                <div class="timer-header">
+                    <span id="timer-state-badge" class="timer-state-tag">Study Focus</span>
+                    <div id="session-indicator" class="session-indicator">Session 1 of 4</div>
+                </div>
+
+                <!-- SVG Progress Ring + Text -->
+                <div class="timer-display-container">
+                    <svg class="progress-svg" viewBox="0 0 200 200">
+                        <circle class="progress-bg-circle" cx="100" cy="100" r="88" />
+                        <circle class="progress-bar-circle" id="progress-bar" cx="100" cy="100" r="88" 
+                                stroke-dasharray="552.92" stroke-dashoffset="0" />
+                    </svg>
+                    
+                    <div class="time-text-container">
+                        <div class="time-val" id="time-display">25:00</div>
+                        <div class="time-label" id="time-sub-label">Focusing</div>
+                    </div>
+                </div>
+
+                <!-- Dashboards for metrics -->
+                <div class="status-dashboard">
+                    <div class="dashboard-cell" id="pause-cell">
+                        <span class="cell-label">Accumulated Pause</span>
+                        <span class="cell-value" id="pause-display">00:00</span>
+                    </div>
+                    <div class="dashboard-cell" id="break-deduct-cell">
+                        <span class="cell-label">Next Break Adjust</span>
+                        <span class="cell-value" id="break-deduct-display">5m 00s</span>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="timer-controls">
+                    <!-- Stop Button -->
+                    <button class="btn-ctrl btn-ctrl-secondary" id="btn-stop" title="Stop & Reset">
+                        <i class="fa-solid fa-square"></i>
+                    </button>
+                    <!-- Play/Pause Button -->
+                    <button class="btn-ctrl btn-ctrl-main" id="btn-play-pause" title="Play / Pause">
+                        <i class="fa-solid fa-pause" id="play-pause-icon"></i>
+                    </button>
+                </div>
+
+                <div class="keyboard-tip">
+                    <span class="kbd-badge">Space</span> to Play / Pause
+                </div>
+
+            </section>
+
+            <!-- Dynamic Session Tracker Dots -->
+            <div class="dots-tracker" id="dots-container">
+                <!-- Javascript will populate dots here -->
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Floating Debug Panel for Quick Verification -->
+    <div id="debug-toggle" class="debug-panel-toggle">Debug Helper</div>
+    <div id="debug-panel" class="debug-controls hidden">
+        <button class="debug-btn" id="debug-speed-10x">Toggle Speed 10x</button>
+        <button class="debug-btn" id="debug-speed-100x">Toggle Speed 100x</button>
+        <button class="debug-btn" id="debug-skip-min">Forward +1 min</button>
+        <button class="debug-btn" id="debug-finish-phase">Finish Phase</button>
+    </div>
+
+    <!-- Credits Footer -->
+    <footer>
+        <p>&copy; 2026 Stellar Pomodoro. Built with Passion & Premium Design.</p>
+    </footer>
+
+    <!-- Custom Glassmorphic Confirmation Modal -->
+    <div id="custom-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h2>Reset Tracker?</h2>
+            <p>Are you sure you want to stop and reset your tracker? This will clear all current session progress.</p>
+            <div class="modal-input-container">
+                <input type="text" id="modal-confirm-input" placeholder="Type 'yes' to confirm" autocomplete="off">
+            </div>
+            <div class="modal-actions">
+                <button id="btn-modal-cancel" class="btn-modal btn-modal-secondary">Cancel</button>
+                <button id="btn-modal-confirm" class="btn-modal btn-modal-primary" disabled>Reset Tracker</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Entry Point -->
+    <script src="app.js"></script>
+</body>
+</html>
